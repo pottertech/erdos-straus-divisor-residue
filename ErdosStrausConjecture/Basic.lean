@@ -86,19 +86,20 @@ theorem erdos_straus_mod_12_7 (n : Nat) (hn : n ≥ 7) (hmod : n % 12 = 7) :
   · rw [hm]; ring
 
 -- ============================================
--- REMOVED: the former "n ≡ 25 (mod 60)" identity
+-- REMOVED: the former "n ≡ 25 (mod 60)" identity (a broken duplicate)
 -- ============================================
 -- The deleted theorem asserted the triple x = 2n, y = n, z = 2n for
 -- n ≡ 25 (mod 60), i.e. 4/n = 1/(2n) + 1/n + 1/(2n). That right-hand side is
 -- 2/n, not 4/n (n = 25 gives 2/25 versus 4/25), so the cross-multiplied goal
--- was false and `ring` could never close it. The five-term identity
--- 5/(2n) + 1/n + 1/(2n) = 4/n quoted in the old comment is true, but it is not
--- of Erdős–Straus shape, so it cannot witness `IsErdosStraus`.
--- No identity in this file covers the class: the surviving identities
--- cover every residue mod 12 except 1, and the computational verification
--- summarized below covers only the hard-case family (n ≡ 1 mod 12, not
--- divisible by 5), which n ≡ 25 (mod 60) does not belong to. No artifact
--- in this repo records the class separately.
+-- was false and `ring` could never close it.
+-- The class itself is covered in this repo, by `mod_12_one_mod_5_zero` in
+-- Identities.lean, with the witness ⟨2n/5, n, 2n⟩, i.e. ⟨24m + 10, 60m + 25,
+-- 120m + 50⟩ for n = 60m + 25. For this class 5 | n, so the identity
+-- 5/(2n) + 1/n + 1/(2n) = 4/n quoted in the old comment IS of
+-- Erdős–Straus shape: 5/(2n) = 1/(2n/5) is a unit fraction. MainTheorem.lean
+-- discharges its case 6 (n ≡ 1 mod 12, 5 | n) with that theorem. The deleted
+-- statement here was a broken duplicate of it, not the repo's only
+-- coverage of the class.
 
 -- ============================================
 -- QR LEMMAS MOD 7
