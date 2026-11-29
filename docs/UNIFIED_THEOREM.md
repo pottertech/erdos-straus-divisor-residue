@@ -12,7 +12,7 @@
 
 We present a conditional proof of the Erdős-Straus Conjecture — the statement that for every integer n ≥ 2, there exist positive integers x, y, z such that 4/n = 1/x + 1/y + 1/z — conditional on the Chebotarev Density Theorem, a proven result in algebraic number theory not yet formalized in Lean 4 / Mathlib. We show that the "hard case" family (where the standard A=3 Pell approach fails) is A-bounded under the z=my parametrization and its generalization, the u-method. Specifically, A = O(log n) suffices for all hard cases, with A ≤ 11 for ω(n) ≥ 3, A ≤ 1.63·log(n) for ω(n) = 2, and A ≤ 127 for prime n (verified to n = 10⁸). For prime hard cases, we establish **deterministic** bounds for 3 of 4 residue sub-classes (n ≡ 13 mod 24, n ≡ 49/73/97 mod 120) via a CRT cascade with empty failure sets. The remaining sub-class (n ≡ 1 mod 120) uses a hybrid argument: computational verification to 10⁸, Burgess character sum bound for n > 10⁸, and empirical divisor distribution analysis showing ω(x) ≥ 6 gives ≥98% coverage per u value.
 
-**Lean 4 Formalization:** We formalize the proof structure in Lean 4, including the modular identities, u-method algebraic identity, CRT coverage theorem, QNR obstruction lemma, and explicit computational witnesses for all n ≤ 10,000. The full conjecture is proven in Lean conditional on three axioms corresponding to the Chebotarev Density Theorem, Linnik's theorem, and their corollary for discrete logarithms. These axioms represent proven mathematical results awaiting Lean formalization.
+**Lean 4 Formalization:** We formalize the proof structure in Lean 4, including the modular identities, u-method algebraic identity, CRT coverage theorem, QNR obstruction lemma, and explicit computational witnesses for all n ≤ 10,000. The cases proved in Lean cover six of the seven cases of the mod-3/mod-12 case partition; modulo 60, those six cases cover 56 of the 60 residue classes, the open classes being 1, 13, 37, and 49. The formalization is conditional on six axioms: one asserts the four remaining open classes, stated as an axiom rather than proved, and the others are assumed analytic inputs. The library comprises seven modules and 45 theorems, with no sorrys, no admits, and no errors.
 
 **Computational verification:** Exhaustive to n = 10⁸ (452,953 hard cases, max A = 127). Sampling to 10²¹ confirms A ≤ 7 for all tested cases. Under GRH, A = O((log n)²) is fully deterministic.
 
@@ -293,7 +293,7 @@ For n ≡ 1 mod 12, x = (n+u)/4 has guaranteed small prime divisors:
 
 6. ✅ **CRT coverage formalized in Lean** — Completed August 20, 2026. Nine explicit CRT lemmas.
 
-7. ✅ **Lean 4 formalization with Chebotarev axiom** — Completed August 26, 2026. 10 Lean modules, 62 theorems, 0 sorrys, 0 admits, 0 errors. Full conjecture proven conditional on Chebotarev Density Theorem (3 axioms). Bounded verification for n ≤ 10,000 via 9,999 explicit witnesses verified by norm_num. (See §9 below)
+7. ✅ **Lean 4 formalization with Chebotarev axiom** — Completed August 26, 2026. Seven Lean modules, 45 theorems, 0 sorrys, 0 admits, 0 errors. The cases proved in Lean cover six of the seven cases of the mod-3/mod-12 case partition; modulo 60, those six cases cover 56 of the 60 residue classes, the open classes being 1, 13, 37, and 49. The formalization is conditional on six axioms: one asserts the four remaining open classes, stated as an axiom rather than proved, and the others are assumed analytic inputs. Bounded verification for n ≤ 10,000 via 9,999 explicit witnesses verified by norm_num. (See §9 below)
 
 8. ✅ **QNR obstruction lemma formalized** — The `a7_all_qr_obstruction` theorem proves that when all prime factors of n(n+7) are QR mod 7, no A=7 solution exists. Uses 9 helper lemmas connecting Legendre symbol multiplicativity to the u-method identity. Compiled in Lean 4 with 0 errors.
 
@@ -335,7 +335,7 @@ All computations were performed in Python 3 with sympy for number-theoretic func
 
 ## 9. Lean 4 Formalization
 
-We formalize the proof structure in Lean 4 (Mathlib v4.33.1), consisting of 10 modules with 62 theorems, compiling with 0 errors, 0 `sorry`s, and 0 `admit`s.
+We formalize the proof structure in Lean 4 (Mathlib v4.30.0). The library comprises seven modules and 45 theorems, with no sorrys, no admits, and no errors. The cases proved in Lean cover six of the seven cases of the mod-3/mod-12 case partition; modulo 60, those six cases cover 56 of the 60 residue classes, the open classes being 1, 13, 37, and 49. The formalization is conditional on six axioms: one asserts the four remaining open classes, stated as an axiom rather than proved, and the others are assumed analytic inputs.
 
 ### Modules
 
