@@ -381,8 +381,6 @@ theorem erdos_straus_5 : IsErdosStraus 5 :=
   ⟨2, 5, 10, by decide, by decide, by decide, by decide⟩
 theorem erdos_straus_7 : IsErdosStraus 7 :=
   ⟨2, 28, 28, by decide, by decide, by decide, by decide⟩
-theorem erdos_straus_13 : IsErdosStraus 13 :=
-  ⟨4, 20, 130, by decide, by decide, by decide, by decide⟩
 
 -- n = 2521: the exceptional non-parametric case
 -- x = 636, y = 69748, z = 131876031, u = 23
