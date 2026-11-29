@@ -36,8 +36,9 @@ and **Deterministic QNR Rescue** proof.
 
 ### Proven (Lean-verified, zero `sorry`)
 
-- **6 Modular Identities** covering 6 of 7 residue classes:
-  - n ≡ 0 mod 3, n ≡ 2 mod 3, n ≡ 4/7/10 mod 12, n ≡ 25 mod 60
+- **5 Modular Identities** covering 5 of 7 residue classes:
+  - n ≡ 0 mod 3, n ≡ 2 mod 3, n ≡ 4/7/10 mod 12
+  - The former n ≡ 25 mod 60 entry was removed: its witness triple sums to 2/n, not 4/n, so the identity as stated was false. No Lean identity in this repo covers that class.
 - **QR classification** mod 7 and mod 11 (via `decide`)
 - **Discrete log tables** mod 7 and mod 11 (via `rfl`)
 - **QR closure under multiplication** (via `ring`)
