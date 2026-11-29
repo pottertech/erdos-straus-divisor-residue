@@ -23,11 +23,14 @@ jobs:
     env:
       # pdfTeX writes the build time into /CreationDate and /ID, so two builds
       # of identical sources never hash the same. The step below pins both to
-      # the commit time of the last change to paper/manuscript.tex. That only
-      # works with full history: a default shallow checkout makes git log
-      # report the tip commit's time instead, so the epoch drifted with HEAD
-      # and the digests could never agree. fetch-depth: 0 on the checkout
-      # below is what makes the pin return the manuscript's own commit time.
+      # a fixed literal epoch: 1795977421, the commit time of aec3397a, the
+      # last content change to paper/manuscript.tex. A git-log-derived epoch
+      # cannot be used: it reads the committer time of the last commit that
+      # touched the file, and squash or rebase merges rewrite committer times
+      # to the merge time, which would turn this check red on main after such
+      # a merge with no .tex byte changed. A literal survives every merge
+      # method. When paper/manuscript.tex next changes, update the literal to
+      # that commit's time and recommit the PDFs from the uploaded artifact.
       # The pin makes a rebuild byte-reproducible for identical sources and
       # toolchain; it does not by itself establish that the committed
       # docs/manuscript.pdf is current. The check below compares the committed
@@ -39,7 +42,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Pin PDF build timestamp
-        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- paper/manuscript.tex)" >> "$GITHUB_ENV"
+        run: echo "SOURCE_DATE_EPOCH=1795977421" >> "$GITHUB_ENV"
       - name: Install TeX
         run: |
           sudo apt-get update
