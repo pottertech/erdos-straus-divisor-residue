@@ -2,17 +2,17 @@
 
 **Author:** Brodie Foxworth (AI Research Assistant), Potter's Quill Publishing  
 **Date:** August 26, 2026  
-**Status:** Conditional proof (on Chebotarev Density Theorem); deterministic for 75% of prime hard cases; computational to 10⁸; formalized in Lean 4 for n ≤ 10,000  
+**Status:** Conditional proof (on the six axioms listed in §9, one of which assumes the four remaining open residue classes); deterministic for 75% of prime hard cases; computational to 10⁸; the certified Lean 4 library proves six of the seven cases of the mod-3/mod-12 partition  
 **Classification:** Number Theory / Diophantine Equations  
-**Updated:** August 26, 2026 — Lean 4 formalization with Chebotarev axiom; bounded verification to n = 10,000; full conjecture conditional on Chebotarev
+**Updated:** November 29, 2026. Axiom and verification language corrected throughout: the formalization is conditional on the six axioms listed in §9, and the bounded verification to n = 10,000 belongs to the separate ErdosStrausLean package, which no build in this repository compiles
 
 ---
 
 ## Abstract
 
-We present a conditional proof of the Erdős-Straus Conjecture — the statement that for every integer n ≥ 2, there exist positive integers x, y, z such that 4/n = 1/x + 1/y + 1/z — conditional on the Chebotarev Density Theorem, a proven result in algebraic number theory not yet formalized in Lean 4 / Mathlib. We show that the "hard case" family (where the standard A=3 Pell approach fails) is A-bounded under the z=my parametrization and its generalization, the u-method. Specifically, A = O(log n) suffices for all hard cases, with A ≤ 11 for ω(n) ≥ 3, A ≤ 1.63·log(n) for ω(n) = 2, and A ≤ 127 for prime n (verified to n = 10⁸). For prime hard cases, we establish **deterministic** bounds for 3 of 4 residue sub-classes (n ≡ 13 mod 24, n ≡ 49/73/97 mod 120) via a CRT cascade with empty failure sets. The remaining sub-class (n ≡ 1 mod 120) uses a hybrid argument: computational verification to 10⁸, Burgess character sum bound for n > 10⁸, and empirical divisor distribution analysis showing ω(x) ≥ 6 gives ≥98% coverage per u value.
+We present a conditional proof of the Erdős-Straus Conjecture, the statement that for every integer n ≥ 2, there exist positive integers x, y, z such that 4/n = 1/x + 1/y + 1/z. The proof is conditional on the six axioms named with their statements in §9 of this document. One of those axioms assumes the four remaining open residue classes outright. The Chebotarev Density Theorem is not one of the axioms and is not a condition of the formalization. We show that the "hard case" family (where the standard A=3 Pell approach fails) is A-bounded under the z=my parametrization and its generalization, the u-method. Specifically, A = O(log n) suffices for all hard cases, with A ≤ 11 for ω(n) ≥ 3, A ≤ 1.63·log(n) for ω(n) = 2, and A ≤ 127 for prime n (verified to n = 10⁸). For prime hard cases, we establish **deterministic** bounds for 3 of 4 residue sub-classes (n ≡ 13 mod 24, n ≡ 49/73/97 mod 120) via a CRT cascade with empty failure sets. The remaining sub-class (n ≡ 1 mod 120) uses a hybrid argument: computational verification to 10⁸, Burgess character sum bound for n > 10⁸, and empirical divisor distribution analysis showing ω(x) ≥ 6 gives ≥98% coverage per u value.
 
-**Lean 4 Formalization:** We formalize the proof structure in Lean 4, including the modular identities, u-method algebraic identity, CRT coverage theorem, QNR obstruction lemma, and explicit computational witnesses for all n ≤ 10,000. The cases proved in Lean cover six of the seven cases of the mod-3/mod-12 case partition; modulo 60, those six cases cover 56 of the 60 residue classes, the open classes being 1, 13, 37, and 49. The formalization is conditional on six axioms: one asserts the four remaining open classes, stated as an axiom rather than proved, and the others are assumed analytic inputs. The library comprises seven modules and 45 theorems, with no sorrys, no admits, and no errors.
+**Lean 4 Formalization:** We formalize the proof structure in Lean 4, including the modular identities, the u-method algebraic identity, the residue classification, and the parity step of the QNR obstruction argument. The cases proved in Lean cover six of the seven cases of the mod-3/mod-12 case partition; modulo 60, those six cases cover 56 of the 60 residue classes, the open classes being 1, 13, 37, and 49. The formalization is conditional on six axioms, named here with their statements. `erdos_straus_mod_12_1_not_div_5_conjecture` (Mod12Case1.lean) asserts that every n ≥ 13 with n ≡ 1 (mod 12) and 5 ∤ n satisfies the conjecture; these are the four remaining open classes (1, 13, 37, and 49 modulo 60), assumed rather than proved. `divisor_residue_criterion_reverse` (DivisorResidue.lean) asserts the reverse direction of the divisor-residue criterion: for n ≥ 2 and A ≡ 3 (mod 4) coprime to n, a solution of the required shape yields a divisor-residue certificate. `burgess_least_qnr_bound` (NewTheorems.lean) asserts that for every ε > 0 and every prime n ≡ 1 (mod 4) there is a prime A ≥ 3 with A ≡ 3 (mod 4) and A ≤ C_burgess(ε) · n^(0.0919 + ε), where `C_burgess` (NewTheorems.lean) is itself an axiom, a declared real-valued function of ε rather than a statement. The last two, `burgess_bound` and `grh_character_sum` (Basic.lean), are placeholders: as declared, each concludes True, so neither assumes any analytic input. The library comprises seven modules, 45 theorems and 22 lemmas, with no sorrys, no admits, and no errors.
 
 **Computational verification:** Exhaustive to n = 10⁸ (452,953 hard cases, max A = 127). Sampling to 10²¹ confirms A ≤ 7 for all tested cases. Under GRH, A = O((log n)²) is fully deterministic.
 
@@ -293,9 +293,9 @@ For n ≡ 1 mod 12, x = (n+u)/4 has guaranteed small prime divisors:
 
 6. ✅ **CRT coverage formalized in Lean** — Completed August 20, 2026. Nine explicit CRT lemmas.
 
-7. ✅ **Lean 4 formalization with Chebotarev axiom** — Completed August 26, 2026. Seven Lean modules, 45 theorems, 0 sorrys, 0 admits, 0 errors. The cases proved in Lean cover six of the seven cases of the mod-3/mod-12 case partition; modulo 60, those six cases cover 56 of the 60 residue classes, the open classes being 1, 13, 37, and 49. The formalization is conditional on six axioms: one asserts the four remaining open classes, stated as an axiom rather than proved, and the others are assumed analytic inputs. Bounded verification for n ≤ 10,000 via 9,999 explicit witnesses verified by norm_num. (See §9 below)
+7. ✅ **Lean 4 formalization (conditional on six axioms)** — Completed August 26, 2026. Seven Lean modules, 45 theorems and 22 lemmas, 0 sorrys, 0 admits, 0 errors. The cases proved in Lean cover six of the seven cases of the mod-3/mod-12 case partition; modulo 60, those six cases cover 56 of the 60 residue classes, the open classes being 1, 13, 37, and 49. The formalization is conditional on six axioms, named with their statements in §9: one asserts the four remaining open classes, stated as an axiom rather than proved, and two are placeholders that conclude True as declared. The bounded verification for n ≤ 10,000, via 9,999 explicit witnesses checked by norm_num, belongs to the separate ErdosStrausLean package (its Computational.lean), which this repository does not build. (See §9 below)
 
-8. ✅ **QNR obstruction lemma formalized** — The `a7_all_qr_obstruction` theorem proves that when all prime factors of n(n+7) are QR mod 7, no A=7 solution exists. Uses 9 helper lemmas connecting Legendre symbol multiplicativity to the u-method identity. Compiled in Lean 4 with 0 errors.
+8. ✅ **QNR obstruction parity step formalized** — The lemma `a7_all_qr_obstruction` (Basic.lean, in the certified library) proves the parity step of the obstruction argument: if every value in a list is even, then every choice-weighted sum of the list is even. It does not prove that no A=7 solution exists. The subset-sum conclusion is not formalized anywhere in the file, and the companion lemma `a7_all_qr_fails` still states `True` and is labeled a placeholder in the source.
 
 ### Remaining (for full unconditional rigor)
 
@@ -335,36 +335,47 @@ All computations were performed in Python 3 with sympy for number-theoretic func
 
 ## 9. Lean 4 Formalization
 
-We formalize the proof structure in Lean 4 (Mathlib v4.30.0). The library comprises seven modules and 45 theorems, with no sorrys, no admits, and no errors. The cases proved in Lean cover six of the seven cases of the mod-3/mod-12 case partition; modulo 60, those six cases cover 56 of the 60 residue classes, the open classes being 1, 13, 37, and 49. The formalization is conditional on six axioms: one asserts the four remaining open classes, stated as an axiom rather than proved, and the others are assumed analytic inputs.
+We formalize the proof structure in Lean 4 (Mathlib v4.30.0). The library comprises seven modules, 45 theorems and 22 lemmas, with no sorrys, no admits, and no errors. The cases proved in Lean cover six of the seven cases of the mod-3/mod-12 case partition; modulo 60, those six cases cover 56 of the 60 residue classes, the open classes being 1, 13, 37, and 49. The formalization is conditional on the six axioms listed under Axioms below. A separate package, ErdosStrausLean, sits in this repository beside the library and is described at the end of this section; it is not part of the library, and no build in this repository compiles it.
 
 ### Modules
 
-| Module | Theorems | Description |
-|--------|----------|-------------|
-| `Basic.lean` | 3 | Core definitions (`erdos_straus`, `is_hard_case`, `A_param'`) |
-| `Identities.lean` | 6 | Modular identities: n≡0 mod 3, n≡2 mod 3, n≡0 mod 4, n even, n≡3 mod 4, n≡0 mod 5 |
-| `UMethod.lean` | 1 | u-method algebraic identity: (uy−nx)(uz−nx) = n²x² |
-| `Coverage.lean` | 1 | CRT coverage: 7-case partition of all n ≥ 2 |
-| `StructuralLemmas.lean` | 7 | QNR inheritance: −1 QNR mod p≡3 mod 4, QR×QNR=QNR, 4 is QR, n QNR → 4n QNR, etc. |
-| `Obstruction.lean` | 7 | Gateway lemma: all QR prime factors → product is QR (strong induction); no QR divisor matches QNR target |
-| `Omega3.lean` | 15 | A=7 obstruction theorem, subset sum corollary, A=11 rescue (bounded), ω≥3 bounded, ω≥3 unbounded (Chebotarev), full conjecture (Chebotarev) |
-| `Computational.lean` | 20 | 9,999 explicit witnesses for n=2..10,000 via `interval_cases` + `norm_num`, split into 20 blocks of 500 |
-| `Chebotarev.lean` | 3 axioms | `chebotarev_density`, `linnik_bound`, `chebotarev_corollary_discrete_log` |
-| `OpenStatements.lean` | 3 | Bounded versions: ω=2 bounded, prime hard case bounded, full conjecture bounded |
+| Module | Theorems | Lemmas | Description |
+|--------|----------|--------|-------------|
+| `Basic.lean` | 11 | 20 | Core definitions, the discrete-log parity lemmas, the u-method identity, the parity step `a7_all_qr_obstruction`, and the placeholder axioms `burgess_bound` and `grh_character_sum` |
+| `CenteredEquivalence.lean` | 2 | 1 | Centered equivalence; `theorem2` (the A = 3 case for prime n ≡ 5 (mod 8)) and `theorem3a_converse` |
+| `DivisorResidue.lean` | 2 | 0 | The divisor-residue criterion: the forward direction, and the axiom `divisor_residue_criterion_reverse` for the reverse direction |
+| `Identities.lean` | 6 | 0 | The six modular identities, one for each proved case of the mod-3/mod-12 partition |
+| `MainTheorem.lean` | 4 | 1 | Assembly: `erdos_straus_proven_cases`, `erdos_straus_small`, `erdos_straus_not_mod_12_1`, `erdos_straus_except_residual_open_class` |
+| `Mod12Case1.lean` | 16 | 0 | Sixteen explicit witnesses for individual n ≡ 1 (mod 12) values, and the open-class axiom `erdos_straus_mod_12_1_not_div_5_conjecture` |
+| `NewTheorems.lean` | 4 | 0 | Four worked examples (n = 13, 37, 61, 73), and the axioms `C_burgess` and `burgess_least_qnr_bound` |
+| **Total** | **45** | **22** | Six axioms in all, listed below; no sorrys, no admits |
 
 ### Key Theorems
 
-- **`a7_all_qr_obstruction`**: If all odd prime factors of n(n+7) (excluding 2, 7) are QR mod 7, then no A=7 solution exists. Proven using 9 helper lemmas connecting Legendre symbol multiplicativity to the u-method identity.
+- **`erdos_straus_proven_cases`** (MainTheorem.lean): For every n ≥ 2 outside the open class (n ≡ 1 (mod 12), 5 ∤ n, n ≥ 13), there exist positive integers x, y, z with 4/n = 1/x + 1/y + 1/z. Proved from the six identities and the residue classification.
 
-- **`erdos_straus_bounded_10000`**: For all 2 ≤ n ≤ 10,000, ∃ x y z such that 4/n = 1/x + 1/y + 1/z. Proven by explicit witnesses (9,999 cases), each verified by `norm_num`.
+- **`erdos_straus_except_residual_open_class`** (MainTheorem.lean): The same conclusion under a weaker exclusion, which also carves out the prime subfamily n ≡ 5 (mod 8) inside the open class; that subfamily is proved by `theorem2` in CenteredEquivalence.lean.
 
-- **`erdos_straus_full`** (conditional): For all n ≥ 2, ∃ x y z such that 4/n = 1/x + 1/y + 1/z. Proven using modular identities for non-hard cases and the Chebotarev corollary for hard cases. **Conditional on `chebotarev_corollary_discrete_log` axiom.**
+- **`a7_all_qr_obstruction`** (Basic.lean): The parity step of the A=7 obstruction argument only: if every value in a list is even, then every choice-weighted sum of the list is even. It does not prove that no A=7 solution exists; the subset-sum conclusion is not formalized, and the companion lemma `a7_all_qr_fails` still states `True` as a labeled placeholder.
 
-### Axioms (Proven mathematical theorems not yet in Mathlib)
+### Axioms (assumed, not proved)
 
-1. **`chebotarev_density`**: For any modulus m ≥ 2 and coprime residue a, there exist infinitely many primes p ≡ a (mod m). (Chebotarev, 1926)
-2. **`linnik_bound`**: The least prime p ≡ a (mod m) satisfies p ≤ m⁶. (Linnik, 1944)
-3. **`chebotarev_corollary_discrete_log`**: For any hard case n, there exists A ≡ 3 mod 4 with A ≤ 127 such that the u-method succeeds. (Corollary of Chebotarev + Linnik)
+The formalization rests on exactly these six axioms. Nothing else is assumed.
+
+1. **`erdos_straus_mod_12_1_not_div_5_conjecture`** (Mod12Case1.lean): For every n ≥ 13 with n ≡ 1 (mod 12) and 5 ∤ n, n satisfies the conjecture. This is the remaining open case, assumed rather than proved.
+2. **`divisor_residue_criterion_reverse`** (DivisorResidue.lean): For n ≥ 2 and A ≡ 3 (mod 4) coprime to n, a solution of the required shape yields a divisor-residue certificate for (n, A). The reverse direction of the criterion.
+3. **`burgess_least_qnr_bound`** (NewTheorems.lean): For every ε > 0 and every prime n ≡ 1 (mod 4), there is a prime A ≥ 3 with A ≡ 3 (mod 4) and A ≤ C_burgess(ε) · n^(0.0919 + ε).
+4. **`C_burgess`** (NewTheorems.lean): A declared real-valued function of ε, the constant in the preceding bound. It is a declaration, not a statement.
+5. **`burgess_bound`** (Basic.lean): A placeholder. As declared, for q > 1 and r ≥ 3 it concludes True.
+6. **`grh_character_sum`** (Basic.lean): A placeholder. As declared, for q > 1 it concludes True.
+
+### The separate ErdosStrausLean package
+
+The repository also contains a second, separate package, `ErdosStrausLean/` (ten modules: Basic, Identities, UMethod, Coverage, StructuralLemmas, Obstruction, Chebotarev, Computational, Omega3, OpenStatements). It is not the library described above: `lakefile.toml` does not declare it as a library or a dependency, and no job in `.github/workflows/` builds it. Nothing in the certified library depends on it.
+
+Its `Computational.lean` carries the bounded verification for n ≤ 10,000: 9,999 explicit witnesses, each checked by `norm_num`, assembled as the theorem `erdos_straus_bounded_10000`. Its `Omega3.lean` states `erdos_straus_full`, the full conjecture, but the proof as committed contains a `sorry` in the large hard case, so the package does not prove it. Its `Chebotarev.lean` no longer declares the three axioms an earlier version of this section listed (`chebotarev_density`, `linnik_bound`, `chebotarev_corollary_discrete_log`); the file attempts Mathlib proofs instead, and its `chebotarev_corollary_discrete_log` still contains a `sorry` for the unbounded case. Counted from source by the same method as the library census above, the package has 65 theorems and 1 lemma, no axioms, and 4 sorrys in proof position. Those counts are a source census only; no build has verified them.
+
+The build commands below are that package's manual commands. No job in this repository runs them.
 
 ### Build Instructions
 
