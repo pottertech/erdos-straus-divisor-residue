@@ -14,12 +14,12 @@ For every n ≥ 2, there exist positive integers x, y, z with 4/n = 1/x + 1/y + 
 ## Proof Structure
 
 The proof has two parts:
-1. **Non-hard cases** (6/7 residue classes): explicit modular identities, proven rigorously in Lean 4.
+1. **Non-hard cases** (5/7 residue classes): explicit modular identities, proven rigorously in Lean 4.
 2. **Hard cases** (n ≡ 1 mod 12, n ≢ 0 mod 5, all primes of B₃ ≡ 1 mod 3): deterministic A-boundedness via the u-method.
 
 ---
 
-## Part 1: Modular Identities (6 of 7 cases)
+## Part 1: Modular Identities (5 of 7 cases)
 
 | Residue | Identity | Proof |
 |---------|----------|-------|
@@ -28,9 +28,8 @@ The proof has two parts:
 | n ≡ 4 mod 12 | 4/n = 3/(3n/4) | `ring` in Lean |
 | n ≡ 10 mod 12 | 4/n = 1/(n/2) + 1/n + 1/n | `ring` in Lean |
 | n ≡ 7 mod 12 | 4/n = 1/(2(3m+2)) + 1/(2(3m+2)) + 1/(n(3m+2)) | `ring` in Lean |
-| n ≡ 25 mod 60 | 4/n = 5/(2n) + 1/n + 1/(2n) | `ring` in Lean |
 
-These cover all n NOT satisfying the hard case conditions. Proven rigorously.
+These cover every residue class mod 12 except n ≡ 1 (mod 12). The n ≡ 25 (mod 60) row formerly listed here has been removed: its Lean witness triple ⟨2n, n, 2n⟩ sums to 2/n, not 4/n, so the theorem was false. (The identity 5/(2n) + 1/n + 1/(2n) = 4/n is true arithmetic, but 5/(2n) is not a unit fraction, so it is not an Erdős–Straus decomposition.) That class is n ≡ 1 (mod 12) with n divisible by 5, so it falls outside the hard-case family of Part 2, and no Lean identity in this repo covers it.
 
 ---
 
