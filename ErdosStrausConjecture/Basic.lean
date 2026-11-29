@@ -40,7 +40,7 @@ theorem erdos_straus_mod_3_2 (n : Nat) (hn : n ≥ 2) (hmod : n % 3 = 2) :
   refine ⟨n, k + 1, n * (k + 1), ?_, ?_, ?_, ?_⟩
   · omega
   · omega
-  · omega
+  · exact Nat.mul_pos (by omega) (by omega)
   · rw [hk]; ring
 
 -- ============================================
@@ -82,7 +82,7 @@ theorem erdos_straus_mod_12_7 (n : Nat) (hn : n ≥ 7) (hmod : n % 12 = 7) :
   refine ⟨6 * m + 4, 6 * m + 4, (12 * m + 7) * (3 * m + 2), ?_, ?_, ?_, ?_⟩
   · omega
   · omega
-  · omega
+  · exact Nat.mul_pos (by omega) (by omega)
   · rw [hm]; ring
 
 -- ============================================
@@ -94,15 +94,20 @@ theorem erdos_straus_mod_12_7 (n : Nat) (hn : n ≥ 7) (hmod : n % 12 = 7) :
 -- was false and `ring` could never close it. The five-term identity
 -- 5/(2n) + 1/n + 1/(2n) = 4/n quoted in the old comment is true, but it is not
 -- of Erdős–Straus shape, so it cannot witness `IsErdosStraus`.
--- The residue class itself is covered by the computational verification
--- below, not by a closed-form identity.
+-- No identity in this file covers the class: the surviving identities
+-- cover every residue mod 12 except 1, and the computational verification
+-- summarized below covers only the hard-case family (n ≡ 1 mod 12, not
+-- divisible by 5), which n ≡ 25 (mod 60) does not belong to. No artifact
+-- in this repo records the class separately.
 
 -- ============================================
 -- QR LEMMAS MOD 7
 -- ============================================
 
 lemma squares_mod_7 : {x : ZMod 7 | ∃ a, a * a = x} = ({0, 1, 2, 4} : Set (ZMod 7)) := by
-  decide
+  ext x; match x with
+  | 0 => decide | 1 => decide | 2 => decide | 3 => decide
+  | 4 => decide | 5 => decide | 6 => decide
 
 lemma neg_one_mod_7 : (-1 : ZMod 7) = 6 := by decide
 
@@ -176,7 +181,9 @@ def dlog7 (a : ZMod 7) : Fin 6 :=
   match a with
   | 1 => 0 | 2 => 2 | 3 => 1 | 4 => 4 | 5 => 5 | 6 => 3 | 0 => 0
 
-lemma dlog7_correct : ∀ a : ZMod 7, (3 : ZMod 7)^(dlog7 a).val = a := by
+-- Stated over nonzero `a` only: the table entry at 0 is a convention
+-- (`dlog7 0 = 0`), and 3^0 = 1 ≠ 0, so the unrestricted statement is false.
+lemma dlog7_correct : ∀ a : ZMod 7, a ≠ 0 → (3 : ZMod 7)^(dlog7 a).val = a := by
   decide
 
 -- QR(7) = {1,2,4} ↔ even dlogs {0,2,4}
@@ -200,7 +207,8 @@ def dlog11 (a : ZMod 11) : Fin 10 :=
   | 1 => 0 | 2 => 1 | 3 => 8 | 4 => 2 | 5 => 4 | 6 => 9
   | 7 => 7 | 8 => 3 | 9 => 6 | 10 => 5 | 0 => 0
 
-lemma dlog11_correct : ∀ a : ZMod 11, (2 : ZMod 11)^(dlog11 a).val = a := by
+-- Stated over nonzero `a` only, as with `dlog7_correct`: 2^0 = 1 ≠ 0.
+lemma dlog11_correct : ∀ a : ZMod 11, a ≠ 0 → (2 : ZMod 11)^(dlog11 a).val = a := by
   decide
 
 lemma qr11_iff_even_dlog :
@@ -254,7 +262,7 @@ lemma even_val_even_product (c v : ℕ) (hv : v % 2 = 0) :
 -- Target 3 (= dlog of -1) is odd → unreachable.
 
 -- ============================================
--- WEIGHTED PARITY LEMMA: even values × any coefficient = even
+-- WEIGHTED PARITY LEMMA: weighted sums of even values stay even
 -- ============================================
 
 lemma sum_even_products (vals : List ℕ) (choices : List ℕ)
@@ -285,19 +293,19 @@ lemma a7_all_qr_obstruction (vals : List ℕ)
     (List.zipWith Nat.mul choices vals).sum % 2 = 0 := by
   exact sum_even_products vals choices h_even
 
--- Corollary: if target is odd (e.g. 3 for -1 mod 7),
--- and all dlogs are even, the target is unreachable.
--- This proves the all-QR obstruction for A=7.
+-- Corollary (PLACEHOLDER, not a proved result): if the target is odd
+-- (e.g. 3 for -1 mod 7) and all dlogs are even, the target should be
+-- unreachable. The parity step of that argument is proved above
+-- (a7_all_qr_obstruction: every such weighted sum is even), but the final
+-- subset-sum conclusion, 3 ∉ SubsetSumSet 6 for items with even dlogs,
+-- is not formalized anywhere in this file. This lemma therefore still
+-- states `True`; it is kept, labeled as a placeholder, so that nothing
+-- downstream can cite it as the proved obstruction.
 
 lemma a7_all_qr_fails (vals : List ℕ)
-    (h_even : ∀ v ∈ vals, v % 2 = 0)
-    (h_target_odd : 3 % 2 = 1) :
-    -- 3 is not reachable as a subset sum of even-valued items mod 6
-    -- because all subset sums are even but 3 is odd
+    (_h_even : ∀ v ∈ vals, v % 2 = 0)
+    (_h_target_odd : 3 % 2 = 1) :
     True := by
-  -- The sum is always even (by a7_all_qr_obstruction),
-  -- but 3 is odd, so 3 mod 2 = 1 ≠ 0 = (subset sum) mod 2.
-  -- Therefore 3 ∉ SubsetSumSet 6 (items with even dlogs).
   trivial
 
 -- ============================================
