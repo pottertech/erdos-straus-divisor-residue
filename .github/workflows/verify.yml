@@ -22,11 +22,22 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # pdfTeX writes the build time into /CreationDate and /ID, so two builds
-      # of identical sources never hash the same. Pin both to the commit time
-      # of the manuscript so the rebuilt PDF is reproducible.
+      # of identical sources never hash the same. The step below pins both to
+      # the commit time of the last change to paper/manuscript.tex. That only
+      # works with full history: a default shallow checkout makes git log
+      # report the tip commit's time instead, so the epoch drifted with HEAD
+      # and the digests could never agree. fetch-depth: 0 on the checkout
+      # below is what makes the pin return the manuscript's own commit time.
+      # The pin makes a rebuild byte-reproducible for identical sources and
+      # toolchain; it does not by itself establish that the committed
+      # docs/manuscript.pdf is current. The check below compares the committed
+      # PDF against a fresh rebuild, and on mismatch the uploaded artifact is
+      # the copy to commit.
       FORCE_SOURCE_DATE: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Pin PDF build timestamp
         run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- paper/manuscript.tex)" >> "$GITHUB_ENV"
       - name: Install TeX
@@ -56,7 +67,7 @@ jobs:
       # The rebuilt PDF is the authoritative artifact: on mismatch, download this
       # and commit it as docs/manuscript.pdf so the hashes agree.
       - name: Upload rebuilt PDF
-        if: always()
+        if: always() && hashFiles('paper/manuscript.pdf') != ''
         uses: actions/upload-artifact@v4
         with:
           name: manuscript-pdf
