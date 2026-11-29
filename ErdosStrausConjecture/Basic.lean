@@ -183,8 +183,10 @@ def dlog7 (a : ZMod 7) : Fin 6 :=
 
 -- Stated over nonzero `a` only: the table entry at 0 is a convention
 -- (`dlog7 0 = 0`), and 3^0 = 1 ≠ 0, so the unrestricted statement is false.
-lemma dlog7_correct : ∀ a : ZMod 7, a ≠ 0 → (3 : ZMod 7)^(dlog7 a).val = a := by
-  decide
+lemma dlog7_correct (a : ZMod 7) (ha : a ≠ 0) :
+    (3 : ZMod 7)^(dlog7 a).val = a := by
+  match a with
+  | 1 => rfl | 2 => rfl | 3 => rfl | 4 => rfl | 5 => rfl | 6 => rfl | 0 => contradiction
 
 -- QR(7) = {1,2,4} ↔ even dlogs {0,2,4}
 -- QNR(7) = {3,5,6} ↔ odd dlogs {1,3,5}
@@ -208,8 +210,11 @@ def dlog11 (a : ZMod 11) : Fin 10 :=
   | 7 => 7 | 8 => 3 | 9 => 6 | 10 => 5 | 0 => 0
 
 -- Stated over nonzero `a` only, as with `dlog7_correct`: 2^0 = 1 ≠ 0.
-lemma dlog11_correct : ∀ a : ZMod 11, a ≠ 0 → (2 : ZMod 11)^(dlog11 a).val = a := by
-  decide
+lemma dlog11_correct (a : ZMod 11) (ha : a ≠ 0) :
+    (2 : ZMod 11)^(dlog11 a).val = a := by
+  match a with
+  | 1 => rfl | 2 => rfl | 3 => rfl | 4 => rfl | 5 => rfl | 6 => rfl
+  | 7 => rfl | 8 => rfl | 9 => rfl | 10 => rfl | 0 => contradiction
 
 lemma qr11_iff_even_dlog :
     ∀ a : ZMod 11, (∃ x, x * x = a) ↔ (dlog11 a).val % 2 = 0 := by
