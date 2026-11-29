@@ -44,7 +44,7 @@ lemma residue_classification (n : ℕ) (hn : n ≥ 2) :
   have hmod12 : n % 12 < 12 := Nat.mod_lt n (by norm_num)
   -- n mod 12 mod 3 = n mod 3 = 1
   have hmod12_mod3 : (n % 12) % 3 = 1 := by
-    have : n % 12 % 3 = n % 3 := Nat.mod_mod_eq n 12 3 ▸ Nat.mod_mod_eq n 4 3 (by norm_num : 3 * 4 = 12)
+    have : n % 12 % 3 = n % 3 := Nat.mod_mod_of_dvd n ⟨4, rfl⟩
     -- Actually let's use omega directly
     omega
   -- So n % 12 ∈ {1, 4, 7, 10}
@@ -59,7 +59,7 @@ lemma residue_classification (n : ℕ) (hn : n ≥ 2) :
   · -- n ≡ 1 (mod 12): split by 5 | n
     by_cases h5 : n % 5 = 0
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h12_1, h5⟩)))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨h12_1, h5⟩))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨h12_1, h5⟩)))))
   · exact Or.inr (Or.inr (Or.inl h12_4))
   · exact Or.inr (Or.inr (Or.inr (Or.inl h12_7)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h12_10))))
@@ -81,7 +81,7 @@ theorem erdos_straus_proven_cases (n : ℕ) (hn : n ≥ 2)
   have hclass := residue_classification n hn
   rcases hclass with h0 | h2 | h4 | h7 | h10 | ⟨h1_12, h5_0⟩ | ⟨h1_12, h5_ne0⟩
   · -- n ≡ 0 (mod 3): proven
-    exact mod_3_zero n hn h0
+    exact mod_3_zero n (by omega) h0
   · -- n ≡ 2 (mod 3): proven
     exact mod_3_two n hn h2
   · -- n ≡ 4 (mod 12): proven
