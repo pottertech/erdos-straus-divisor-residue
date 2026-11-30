@@ -28,9 +28,9 @@ The proof has two parts:
 | n ≡ 4 mod 12 | 4/n = 3/(3n/4) | `ring` in Lean |
 | n ≡ 10 mod 12 | 4/n = 1/(n/2) + 1/n + 1/n | `ring` in Lean |
 | n ≡ 7 mod 12 | 4/n = 1/(2(3m+2)) + 1/(2(3m+2)) + 1/(n(3m+2)) | `ring` in Lean |
-| n ≡ 25 mod 60 | 4/n = 5/(2n) + 1/n + 1/(2n) | `ring` in Lean |
+| n ≡ 1 mod 12, 5 \| n (n ≡ 25 mod 60) | 4/n = 1/(2n/5) + 1/n + 1/(2n) | `ring` in Lean (`mod_12_one_mod_5_zero`, Identities.lean) |
 
-These cover all n NOT satisfying the hard case conditions. Proven rigorously.
+These cover every residue class mod 12 except n ≡ 1 (mod 12) with 5 ∤ n, the hard-case family of Part 2. The n ≡ 25 (mod 60) row is the n ≡ 1 (mod 12), 5 | n case: for this class 5 | n, so 5/(2n) = 1/(2n/5) is a unit fraction and 4/n = 1/(2n/5) + 1/n + 1/(2n) is an Erdős–Straus decomposition, proved in Lean as `mod_12_one_mod_5_zero` (Identities.lean) with witness ⟨2n/5, n, 2n⟩. (A duplicate of this identity formerly stood in `Basic.lean` with the witness triple ⟨2n, n, 2n⟩, which sums to 2/n, not 4/n; that duplicate was false and has been removed.)
 
 ---
 

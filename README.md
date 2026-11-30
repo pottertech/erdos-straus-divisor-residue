@@ -37,12 +37,13 @@ and **Deterministic QNR Rescue** proof.
 ### Proven (Lean-verified, zero `sorry`)
 
 - **6 Modular Identities** covering 6 of 7 residue classes:
-  - n ≡ 0 mod 3, n ≡ 2 mod 3, n ≡ 4/7/10 mod 12, n ≡ 25 mod 60
+  - n ≡ 0 mod 3, n ≡ 2 mod 3, n ≡ 4/7/10 mod 12, and n ≡ 1 mod 12 with 5 | n (the n ≡ 25 mod 60 class)
+  - The n ≡ 25 mod 60 identity is `mod_12_one_mod_5_zero` in `Identities.lean`, with witness ⟨2n/5, n, 2n⟩: for this class 5 | n, so 5/(2n) = 1/(2n/5) is a unit fraction. A duplicate of this identity formerly stood in `Basic.lean` with the witness ⟨2n, n, 2n⟩, which sums to 2/n, not 4/n; that broken duplicate was removed.
 - **QR classification** mod 7 and mod 11 (via `decide`)
 - **Discrete log tables** mod 7 and mod 11 (via `rfl`)
 - **QR closure under multiplication** (via `ring`)
-- **U-method identity**: (uy−nx)(uz−nx) = n²x² (via `ring_nf`)
-- **Parity obstruction lemma**: all-QR → even sums → can't reach odd target
+- **U-method identity**: (uy−nx)(uz−nx) = n²x² (forward direction via `nlinarith`/`ring`; the iff form also needs u ≠ 0)
+- **Parity obstruction step**: if all dlogs are even (the all-QR case), every such weighted sum is even (`a7_all_qr_obstruction`). The final step, that the odd target is therefore unreachable, is not formalized: the corollary that would state it, `a7_all_qr_fails`, is a placeholder concluding `True`.
 - **n = 2521 verified case** (via `decide`)
 
 ### Deterministic A-Boundedness Theorem
@@ -55,6 +56,8 @@ For the hard case family (n ≡ 1 mod 12, n ≢ 0 mod 5, all primes of B₃ ≡ 
 | = 2 | A = O(log n), max 47 | z=my, Chebotarev + Linnik | 10,000,000 |
 | = 1 (prime) | A = O(log n · log log n), max 107 | u-method (D = n²x²) | 10,000,000 |
 | **Total** | **A = O(log n · log log n)** | **z=my + u-method** | **10,000,000** |
+
+> **Lean status of this table:** the bounds above are analytic results backed by the computational verification below; they are not proved in Lean. The Lean statements named for them in `Basic.lean` are placeholders that conclude `True`: the axioms `burgess_bound` and `grh_character_sum`, and the lemma `umethod_positive`. None of them proves the bound it is named for.
 
 **Key insight (QNR Rescue):** By quadratic reciprocity, for n ≡ 1 mod 4 and prime p ≡ 3 mod 4: (n/p) = −(p/n). If n is QNR mod p, then x = (n+p)/4 is automatically QNR mod p, guaranteeing a QNR prime factor that provides divisor coverage. If n is QR mod all primes p ≤ U, the density is (1/2)^{π₃,₄(U)} → 0 by effective Chebotarev, giving a finite (provably empty for large n) exceptional set.
 

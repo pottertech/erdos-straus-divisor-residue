@@ -20,7 +20,7 @@ theorem example_61 : IsErdosStraus 61 := by
   rfl
 
 theorem example_73 : IsErdosStraus 73 := by
-  refine ⟨20, 263, 51180, Nat.succ_pos 19, Nat.succ_pos 262, Nat.succ_pos 51179, ?_⟩
+  refine ⟨20, 210, 30660, Nat.succ_pos 19, Nat.succ_pos 209, Nat.succ_pos 30659, ?_⟩
   decide
 
 -- ============================================

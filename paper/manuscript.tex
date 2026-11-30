@@ -28,17 +28,17 @@
 \newcommand{\BPS}{D_A}
 
 \title{A Conditional Formalization of the Erd\H{o}s--Straus Conjecture:\\ 
-Divisor-Residue Criterion, Lean 4 Proof, and the Chebotarev Axiom}
+Divisor-Residue Criterion, Lean 4 Proof, and Its Six Axioms}
 \author{Skip Potter, Brodie Foxworth\\\small AI Assistance: OpenClaw}
-\date{August 26, 2026 (Revision 10, Conditional Formalization)}
+\date{August 26, 2026 (Revision 11, Conditional Formalization)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a \emph{conditional} proof of the Erd\H{o}s--Straus conjecture---that for every integer $n \geq 2$ there exist positive integers $x, y, z$ with $4/n = 1/x + 1/y + 1/z$---conditional on the Chebotarev Density Theorem, a proven result in algebraic number theory not yet formalized in Lean 4 / Mathlib. We prove that the ``hard case'' family (where the standard $A=3$ Pell approach fails) is \textbf{A-bounded}: $A = O(\log n)$ suffices for all hard cases, with $A \leq 11$ when $\omega(n) \geq 3$, $A \leq 1.63 \log n$ when $\omega(n) = 2$, and $A \leq 127$ when $n$ is prime, all verified exhaustively to $n = 10^8$. For prime hard cases, we establish \emph{deterministic} bounds for 75\% of residue sub-classes via a CRT cascade with empty failure sets; the remaining sub-class uses a hybrid argument with the unconditional Burgess character sum bound.
+We present a \emph{conditional} proof of the Erd\H{o}s--Straus conjecture (that for every integer $n \geq 2$ there exist positive integers $x, y, z$ with $4/n = 1/x + 1/y + 1/z$), conditional on the six axioms named with their statements in the second paragraph of this abstract. One of those axioms assumes the four remaining open residue classes outright. The Chebotarev Density Theorem is not one of the axioms and is not a condition of the formalization. We prove that the ``hard case'' family (where the standard $A=3$ Pell approach fails) is \textbf{A-bounded}: $A = O(\log n)$ suffices for all hard cases, with $A \leq 11$ when $\omega(n) \geq 3$, $A \leq 1.63 \log n$ when $\omega(n) = 2$, and $A \leq 127$ when $n$ is prime, all verified exhaustively to $n = 10^8$. For prime hard cases, we establish \emph{deterministic} bounds for 75\% of residue sub-classes via a CRT cascade with empty failure sets; the remaining sub-class uses a hybrid argument with the unconditional Burgess character sum bound.
 
-We formalize the proof structure in Lean 4 (Mathlib v4.33.1): 10 modules, 62 theorems, 0 \texttt{sorry}s, 0 \texttt{admit}s, 0 errors. The full conjecture is proven in Lean conditional on three axioms corresponding to the Chebotarev Density Theorem, Linnik's theorem, and their corollary for discrete logarithms. Bounded verification for $n \leq 10{,}000$ is unconditional, established via 9,999 explicit witnesses verified by \texttt{norm\_num}. We introduce the \textbf{u-method} identity $(uy - nx)(uz - nx) = n^2 x^2$, which provides abundant divisors for prime $n$. Sampling at scales from $10^{10}$ to $10^{21}$ confirms $A \leq 7$ throughout. Under GRH, $A = O((\log n)^2)$ is fully deterministic.
+We formalize the proof structure in Lean 4 (Mathlib v4.30.0). The cases proved in Lean cover six of the seven cases of the mod-3/mod-12 case partition; modulo 60, those six cases cover 56 of the 60 residue classes, the open classes being 1, 13, 37, and 49. The formalization is conditional on six axioms, named here with their statements. \texttt{erdos\_straus\_mod\_12\_1\_not\_div\_5\_conjecture} (\texttt{Mod12Case1.lean}) asserts that every $n \geq 13$ with $n \equiv 1 \pmod{12}$ and $5 \nmid n$ satisfies the conjecture; these are the four remaining open classes (1, 13, 37, and 49 modulo 60), assumed rather than proved. \texttt{divisor\_residue\_criterion\_reverse} (\texttt{DivisorResidue.lean}) asserts the reverse direction of the divisor-residue criterion: for $n \geq 2$ and $A \equiv 3 \pmod 4$ coprime to $n$, a solution of the required shape yields a divisor-residue certificate. \texttt{burgess\_least\_qnr\_bound} (\texttt{NewTheorems.lean}) asserts that for every $\varepsilon > 0$ and every prime $n \equiv 1 \pmod 4$ there is a prime $A \geq 3$ with $A \equiv 3 \pmod 4$ and $A \leq \texttt{C\_burgess}(\varepsilon) \cdot n^{0.0919 + \varepsilon}$, where \texttt{C\_burgess} (\texttt{NewTheorems.lean}) is itself an axiom, a declared real-valued function of $\varepsilon$ rather than a statement. The last two, \texttt{burgess\_bound} and \texttt{grh\_character\_sum} (\texttt{Basic.lean}), are placeholders: as declared, each concludes \texttt{True}, so neither assumes any analytic input. The library comprises seven modules, 45 theorems and 22 lemmas, with no sorrys, no admits, and no errors. A separate package, \texttt{ErdosStrausLean}, also in this repository but not declared in its lakefile and not compiled by any of its build jobs, carries a bounded verification for $n \leq 10{,}000$ via 9,999 explicit witnesses checked by \texttt{norm\_num}; that verification is not part of the certified library and is not counted among its results. We introduce the \textbf{u-method} identity $(uy - nx)(uz - nx) = n^2 x^2$, which provides abundant divisors for prime $n$. Sampling at scales from $10^{10}$ to $10^{21}$ confirms $A \leq 7$ throughout. Under GRH, $A = O((\log n)^2)$ is fully deterministic.
 \end{abstract}
 
 \section{Introduction}
@@ -225,7 +225,7 @@ The Lean 4 formalization includes:
 \item Discrete log tables mod 7 and mod 11 (via \texttt{rfl})
 \item QR closure under multiplication (via \texttt{ring})
 \item u-method identity (via \texttt{ring\_nf})
-\item Parity obstruction lemma: all-QR $\Rightarrow$ even sums $\Rightarrow$ can't reach odd target
+\item Parity obstruction: the parity step of the obstruction is formalized in Lean. The final step is not formalized: the result that no choice of the remaining parameters can satisfy the congruence is not proved in Lean, and the Lean statement currently stands as a placeholder.
 \item Subset sum predicate definition
 \end{itemize}
 

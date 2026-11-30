@@ -33,6 +33,8 @@ EXPECTED_AXIOMS=(
     "ErdosStrausConjecture/DivisorResidue.lean:divisor_residue_criterion_reverse"
     "ErdosStrausConjecture/NewTheorems.lean:C_burgess"
     "ErdosStrausConjecture/NewTheorems.lean:burgess_least_qnr_bound"
+    "ErdosStrausConjecture/Basic.lean:burgess_bound"
+    "ErdosStrausConjecture/Basic.lean:grh_character_sum"
 )
 
 PASS_COUNT=0
@@ -142,8 +144,80 @@ echo ""
 # 4. sorry count (should be 0)
 # ============================================
 echo "--- 4. SORRY CHECK ---"
-SORRY_COUNT=$(grep -rn "sorry" ErdosStrausConjecture/ analysis/layer4/ 2>/dev/null | grep -v "^.*:.*--.*sorry" | grep -v "^.*:.*#.*sorry" | wc -l | tr -d ' ')
-SORRY_COMMENTS=$(grep -rn "sorry" ErdosStrausConjecture/ analysis/layer4/ 2>/dev/null | grep "^.*:.*--.*sorry" | wc -l | tr -d ' ')
+# Count `sorry` only where it appears as code. Lean comments are stripped
+# first (-- line comments and /- ... -/ block comments, which nest), so a
+# prose mention such as the status note in Mod12Case1.lean is not counted
+# as a proof term. Non-Lean files keep the previous line filter: a mention
+# preceded on its line by -- or # is treated as a comment.
+SORRY_SCAN=$(python3 - <<'PYEOF'
+import os, re
+
+def strip_lean_comments(text):
+    out = []
+    i, n = 0, len(text)
+    depth = 0
+    while i < n:
+        two = text[i:i + 2]
+        if depth > 0:
+            if two == '/-':
+                depth += 1
+                i += 2
+            elif two == '-/':
+                depth -= 1
+                i += 2
+            else:
+                if text[i] == '\n':
+                    out.append('\n')
+                i += 1
+        elif two == '--':
+            while i < n and text[i] != '\n':
+                i += 1
+        elif two == '/-':
+            depth = 1
+            i += 2
+        else:
+            out.append(text[i])
+            i += 1
+    return ''.join(out)
+
+proof = []
+comments = []
+for root in ('ErdosStrausConjecture', 'analysis/layer4'):
+    for dirpath, _subdirs, names in os.walk(root):
+        for name in sorted(names):
+            path = os.path.join(dirpath, name)
+            try:
+                with open(path, encoding='utf-8', errors='replace') as fh:
+                    lines = fh.read().splitlines()
+            except OSError:
+                continue
+            if name.endswith('.lean'):
+                code_lines = strip_lean_comments('\n'.join(lines)).splitlines()
+            else:
+                code_lines = lines
+            for lineno, raw in enumerate(lines, 1):
+                if 'sorry' not in raw:
+                    continue
+                code = code_lines[lineno - 1] if lineno - 1 < len(code_lines) else ''
+                if re.search(r'\bsorry\b', code) is None:
+                    is_proof = False
+                elif name.endswith('.lean'):
+                    is_proof = True
+                else:
+                    head = raw.split('sorry', 1)[0]
+                    is_proof = '--' not in head and '#' not in head
+                if is_proof:
+                    proof.append(f'{path}:{lineno}:{raw}')
+                else:
+                    comments.append(f'{path}:{lineno}:{raw}')
+print(f'PROOF_COUNT={len(proof)}')
+print(f'COMMENT_COUNT={len(comments)}')
+for entry in proof:
+    print(f'PROOF_LINE={entry}')
+PYEOF
+)
+SORRY_COUNT=$(printf '%s\n' "$SORRY_SCAN" | sed -n 's/^PROOF_COUNT=//p')
+SORRY_COMMENTS=$(printf '%s\n' "$SORRY_SCAN" | sed -n 's/^COMMENT_COUNT=//p')
 echo "sorry proof terms: $SORRY_COUNT (expected: 0)"
 echo "sorry in comments: $SORRY_COMMENTS (informational)"
 if [ "$SORRY_COUNT" -eq 0 ]; then
@@ -152,7 +226,7 @@ if [ "$SORRY_COUNT" -eq 0 ]; then
 else
     fail
     echo "Sorry check: FAIL ❌"
-    grep -rn "sorry" ErdosStrausConjecture/ analysis/layer4/ 2>/dev/null | grep -v "^.*:.*--.*sorry"
+    printf '%s\n' "$SORRY_SCAN" | sed -n 's/^PROOF_LINE=//p'
 fi
 echo ""
 
@@ -166,8 +240,8 @@ for ax in "${EXPECTED_AXIOMS[@]}"; do
 done
 echo ""
 
-# Find all axiom declarations in code/
-AXIOM_FOUND=$(grep -rn "^axiom\|^[[:space:]]*axiom" code/ analysis/layer4/ 2>/dev/null || true)
+# Find all axiom declarations in the library the build compiles
+AXIOM_FOUND=$(grep -rn "^axiom\|^[[:space:]]*axiom" ErdosStrausConjecture/ 2>/dev/null || true)
 
 # Normalize discovered axioms to file:name format
 FOUND_AXIOMS=()
@@ -183,7 +257,7 @@ if [ -n "$AXIOM_FOUND" ]; then
 fi
 
 AXIOM_COUNT=${#FOUND_AXIOMS[@]}
-echo "Found $AXIOM_COUNT axiom(s) in code:"
+echo "Found $AXIOM_COUNT axiom(s) in ErdosStrausConjecture/:"
 for ax in "${FOUND_AXIOMS[@]}"; do
     echo "  $ax"
 done
