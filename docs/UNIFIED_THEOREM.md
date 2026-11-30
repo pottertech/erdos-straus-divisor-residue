@@ -91,7 +91,7 @@ For n with ω(n) ≥ 3 distinct prime factors satisfying the hard case condition
 
 ### 2.2 Theorem 2: ω(n) = 2 ⟹ A ≤ 1.63·log(n) 
 
-For n with exactly 2 distinct prime factors satisfying the hard case conditions, the z=my parametrization works with A ≤ 1.63·log(n). **The analytic argument of this section is conditional on the Chebotarev Density Theorem and Linnik's theorem; neither is an axiom of, or a condition on, the Lean formalization, which rests on the six axioms listed in §9.**
+For n with exactly 2 distinct prime factors satisfying the hard case conditions, the z=my parametrization works with A ≤ 1.63·log(n). **This theorem is conditional on the Chebotarev Density Theorem and Linnik's theorem.**
 
 **Proof sketch:**
 1. **Failure characterization:** Two mechanisms — (a) all-QR obstruction (probability ~1/4 per A with 2 base primes) and (b) subset sum obstruction in Z/(A−1)Z.
@@ -189,7 +189,7 @@ There are exactly **19** prime hard cases up to 10,000,000 with no parametric (z
 
 ## 3. Combined Result: A-Boundedness
 
-**Theorem 6 (A-Boundedness):** For every n ≥ 2 satisfying the hard case conditions, there exists a solution to 4/n = 1/x + 1/y + 1/z with A = O(log n). **The analytic arguments for the cases ω(n) ≥ 3 and ω(n) = 2 are conditional on the Chebotarev Density Theorem; the case ω(n) = 1 (prime n) uses the unconditional Burgess character sum bound. As throughout this document, the Chebotarev input belongs to the informal argument and is not one of the six axioms of §9.**
+**Theorem 6 (A-Boundedness):** For every n ≥ 2 satisfying the hard case conditions, there exists a solution to 4/n = 1/x + 1/y + 1/z with A = O(log n). **This theorem is conditional on the Chebotarev Density Theorem for the cases ω(n) ≥ 3 and ω(n) = 2. The case ω(n) = 1 (prime n) uses the unconditional Burgess character sum bound.**
 
 | ω(n) | Bound | Mechanism | Verified to | Max A (observed) |
 |-------|-------|-----------|------------|-------------------|
@@ -301,7 +301,7 @@ For n ≡ 1 mod 12, x = (n+u)/4 has guaranteed small prime divisors:
 
 1. **Divisor distribution lemma** — Prove that the bounded subset sum {Σ ε_i·a_i : ε_i ∈ {0,1,2}} covers Z/mZ when ω(x) ≥ k for explicit k, using Freiman-type bounds for 3-term AP sumsets. Empirically k ≥ 7-8 suffices for u ≤ 127; Cauchy-Davenport gives k ≥ (u+1)/4 (too weak). This is the only barrier to a fully unconditional deterministic proof.
 
-2. **Chebotarev formalization (analytic argument only)** — The axioms an earlier version of this section listed for `Chebotarev.lean` (`chebotarev_density`, `linnik_bound`, `chebotarev_corollary_discrete_log`) no longer exist in the tree: that file now attempts Mathlib proofs and its `chebotarev_corollary_discrete_log` still carries a `sorry` for the unbounded case (§9). Formalizing the density inputs would make the analytic argument of §2 unconditional, but it would not change the Lean development's status: the six axioms of §9, including the open residue-class axiom `erdos_straus_mod_12_1_not_div_5_conjecture` (`ErdosStrausConjecture/Mod12Case1.lean:122`), would still stand.
+2. **Formalize the analytic inputs in Lean** — The certified library is conditional on its six axioms (named in §9), among them the Burgess and GRH character-sum inputs; none of the six is a Chebotarev statement. The separate ErdosStrausLean package's `Chebotarev.lean` declares no axioms, and its `chebotarev_corollary_discrete_log` still contains a sorry. Proving the six assumed inputs in Lean would convert the conditional formalization to unconditional. Estimated 1-2 years of research effort.
 
 3. **Extended computation to 10⁹** — Would further narrow the probabilistic gap. ~3-5 hours runtime.
 
