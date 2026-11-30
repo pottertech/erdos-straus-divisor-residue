@@ -23,7 +23,7 @@ jobs:
     env:
       # pdfTeX writes the build time into /CreationDate and /ID, so two builds
       # of identical sources never hash the same. The step below pins both to
-      # a fixed literal epoch: 1795982857, the commit time of 9945549e, the
+      # a fixed literal epoch: 1795999164, the commit time of 9945549e, the
       # last content change to paper/manuscript.tex. A git-log-derived epoch
       # cannot be used: it reads the committer time of the last commit that
       # touched the file, and squash or rebase merges rewrite committer times
@@ -42,7 +42,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Pin PDF build timestamp
-        run: echo "SOURCE_DATE_EPOCH=1795982857" >> "$GITHUB_ENV"
+        run: echo "SOURCE_DATE_EPOCH=1795999164" >> "$GITHUB_ENV"
       - name: Install TeX
         run: |
           sudo apt-get update
