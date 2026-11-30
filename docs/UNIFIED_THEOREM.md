@@ -89,7 +89,7 @@ For n with ω(n) ≥ 3 distinct prime factors satisfying the hard case condition
 3. **A=11 rescue:** In Z/10Z, −1 = g⁵. Different group structure and new primes from odd_part(n+11) introduce diverse discrete logs, making g⁵ reachable. Verified: all A=7 failures (ω≥3, n ≤ 500K) rescued by A=11.
 4. **Verification:** Zero ω≥3 cases need A > 11 up to n = 2,000,000.
 
-### 2.2 Theorem 2: ω(n) = 2 ⟹ A ≤ 1.63·log(n) (Conditional on Chebotarev)
+### 2.2 Theorem 2: ω(n) = 2 ⟹ A ≤ 1.63·log(n) 
 
 For n with exactly 2 distinct prime factors satisfying the hard case conditions, the z=my parametrization works with A ≤ 1.63·log(n). **This theorem is conditional on the Chebotarev Density Theorem and Linnik's theorem.**
 
@@ -189,7 +189,7 @@ There are exactly **19** prime hard cases up to 10,000,000 with no parametric (z
 
 ## 3. Combined Result: A-Boundedness
 
-**Theorem 6 (A-Boundedness, Conditional on Chebotarev):** For every n ≥ 2 satisfying the hard case conditions, there exists a solution to 4/n = 1/x + 1/y + 1/z with A = O(log n). **This theorem is conditional on the Chebotarev Density Theorem for the cases ω(n) ≥ 3 and ω(n) = 2. The case ω(n) = 1 (prime n) uses the unconditional Burgess character sum bound.**
+**Theorem 6 (A-Boundedness):** For every n ≥ 2 satisfying the hard case conditions, there exists a solution to 4/n = 1/x + 1/y + 1/z with A = O(log n). **This theorem is conditional on the Chebotarev Density Theorem for the cases ω(n) ≥ 3 and ω(n) = 2. The case ω(n) = 1 (prime n) uses the unconditional Burgess character sum bound.**
 
 | ω(n) | Bound | Mechanism | Verified to | Max A (observed) |
 |-------|-------|-----------|------------|-------------------|
