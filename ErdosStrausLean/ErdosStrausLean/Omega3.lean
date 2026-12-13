@@ -483,6 +483,16 @@ theorem omega_ge_3_bounded (n : ℕ) (hn_hard : is_hard_case n)
     - `erdos_straus_full`: the large hard case (n > 10000) rests on
       `sorry`.
 
+    One qualification on the first declaration: for prime n,
+    `a11_rescues_a7_failure_unbounded` does not close with a local
+    `sorry`. Its prime branch delegates to
+    `chebotarev_corollary_discrete_log`, so that branch rests on a
+    citation of a theorem that is itself unproved (the corollary's
+    existence conjunct is `sorry` for every n), not on a `sorry` in this
+    file. That branch is also unreachable under the stated hypotheses:
+    a prime has `n.factorization.support.card = 1`, so the hypothesis
+    `n.factorization.support.card ≥ 3` already fails for prime n.
+
     In each declaration the bounded branches (n ≤ 10000) are proved, via
     the explicit witnesses of `erdos_straus_bounded_10000`; only the
     unbounded branches are open. The missing step in each case is the
