@@ -13,9 +13,19 @@
      Proof: QNR existence + CRT + Dirichlet's theorem + quadratic reciprocity.
 
   3. `chebotarev_corollary_discrete_log`: For hard case n, ∃ A with u-method succeeding.
-     Proof: Uses the prime from (2) with A = p, and explicit divisor construction.
+     Status: NOT fully proved. The bounded case uses the prime from (2) with
+     A = p and explicit witnesses; the unbounded case closes with `sorry`,
+     because the divisor distribution lemma it needs is still open.
 
-  These theorems use ONLY Mathlib results — no axioms, no sorry, no admit.
+  Theorems 1 and 2 above use ONLY Mathlib results — no axioms, no sorry,
+  no admit. That claim does not extend to theorem 3:
+  `chebotarev_corollary_discrete_log` rests on a `sorry`, so it is not a
+  completed proof.
+
+  This module belongs to the `ErdosStrausLean` package, which is not
+  declared in the project's lakefile and is not compiled by any of its
+  build jobs. It is not part of the certified library, and its results are
+  not counted among the certified library's results.
 
   NOTE: This proves EXISTENCE of the needed prime and u-method solution, not a size bound.
   The quantitative bound p ≤ C·n^L (Linnik) remains unformalized in Mathlib.
@@ -206,7 +216,8 @@ theorem exists_prime_qnr_mod4_3 (n : ℕ) [Fact n.Prime] (hn2 : n ≠ 2)
     This uses the prime p from `exists_prime_qnr_mod4_3` as A = p,
     and constructs the u-method solution explicitly.
 
-    Uses ONLY Mathlib theorems — no axioms. -/
+    Status: NOT a completed proof. The unbounded case below closes with
+    `sorry`; the divisor distribution lemma it needs is still open. -/
 theorem chebotarev_corollary_discrete_log (n : ℕ) [Fact n.Prime] (hn2 : n ≠ 2)
     (hn4 : n % 4 = 1) :
     ∃ A : ℕ, A ≡ 3 [MOD 4] ∧ A ≥ 3 ∧
