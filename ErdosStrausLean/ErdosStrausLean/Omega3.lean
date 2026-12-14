@@ -471,19 +471,45 @@ theorem omega_ge_3_bounded (n : ℕ) (hn_hard : is_hard_case n)
     linarith [h_omega0, h_omega]
   exact erdos_straus_bounded_10000 n hn_ge2 hn_bound
 
-/-! ## Unbounded Theorems (conditional on Chebotarev Density Theorem)
+/-! ## Unbounded Theorems (statements whose proofs rest on `sorry`)
 
-    The following theorems close the Erdős-Straus Conjecture for ALL n ≥ 2,
-    not just bounded n. They use the Chebotarev Density Theorem (stated as
-    an axiom in Chebotarev.lean) to handle the cases that require showing
-    that certain primes with specific residue properties exist.
+    The three declarations in this section state unbounded forms of the
+    results proved for bounded n above. They are NOT completed proofs:
+    each one closes its unbounded case with a bare `sorry`.
 
-    Mathematical status: CONDITIONAL on Chebotarev (which is a proven theorem
-    in mathematics, just not yet formalized in Lean 4 / Mathlib). -/
+    - `a11_rescues_a7_failure_unbounded`: the unbounded composite case
+      rests on `sorry`.
+    - `omega_ge_3_unbounded`: the unbounded hard case rests on `sorry`.
+    - `erdos_straus_full`: the large hard case (n > 10000) rests on
+      `sorry`.
+
+    One qualification on the first declaration: for prime n,
+    `a11_rescues_a7_failure_unbounded` does not close with a local
+    `sorry`. Its prime branch delegates to
+    `chebotarev_corollary_discrete_log`, so that branch rests on a
+    citation of a theorem that is itself unproved (the corollary's
+    existence conjunct is `sorry` for every n), not on a `sorry` in this
+    file. That branch is also unreachable under the stated hypotheses:
+    a prime has `n.factorization.support.card = 1`, so the hypothesis
+    `n.factorization.support.card ≥ 3` already fails for prime n.
+
+    In each declaration the bounded branches (n ≤ 10000) are proved, via
+    the explicit witnesses of `erdos_straus_bounded_10000`; only the
+    unbounded branches are open. The missing step in each case is the
+    divisor distribution lemma, which is still open. These declarations
+    do not rest on a Chebotarev axiom either: Chebotarev.lean states no
+    such axiom (its first two theorems are proved from Mathlib results,
+    and its corollary also rests on a `sorry`).
+
+    Mathematical status: the three declarations above are statements with
+    partial proofs, not proved theorems. This package (`ErdosStrausLean`)
+    is not declared in the project's lakefile and is not compiled by any
+    of its build jobs; it is not part of the certified library. -/
 
 /-- When A = 7 fails (all factors QR mod 7), some A works — UNBOUNDED.
-    Uses Chebotarev density theorem to guarantee existence of primes with
-    the needed discrete log properties. -/
+    Status: NOT a completed proof. The unbounded composite case below
+    closes with `sorry`; the divisor distribution lemma it needs is
+    still open. -/
 theorem a11_rescues_a7_failure_unbounded (n : ℕ) (hn : n ≡ 1 [MOD 12])
     (_hn_omega3 : n.factorization.support.card ≥ 3)
     (hn5 : ¬ 5 ∣ n)
@@ -587,8 +613,10 @@ theorem a11_rescues_a7_failure_unbounded (n : ℕ) (hn : n ≡ 1 [MOD 12])
     · -- Unbounded composite n: needs divisor distribution lemma (open)
       sorry
 
-/-- Main theorem: ω(n) ≥ 3 ⟹ solution exists — UNBOUNDED.
-    Conditional on Chebotarev Density Theorem. -/
+/-- Main statement: ω(n) ≥ 3 ⟹ solution exists — UNBOUNDED.
+    Status: NOT a completed proof. The bounded case (n ≤ 10000) is proved
+    via explicit witnesses; the unbounded hard case below closes with
+    `sorry`. -/
 theorem omega_ge_3_unbounded (n : ℕ) (hn_hard : is_hard_case n)
     (h_omega : n.factorization.support.card ≥ 3) :
     ∃ x y z : ℕ, erdos_straus n x y z := by
@@ -611,10 +639,13 @@ theorem omega_ge_3_unbounded (n : ℕ) (hn_hard : is_hard_case n)
 
     Non-hard cases: proven unconditionally via modular identities.
     Hard cases n ≤ 10000: proven unconditionally via explicit witnesses.
-    Hard cases n > 10000: conditional on the divisor distribution lemma
-    (bounded subset sums in Z/mZ cover the target residue class).
+    Hard cases n > 10000: NOT proved here. That branch below closes with
+    `sorry`; it would need the divisor distribution lemma (bounded subset
+    sums in Z/mZ cover the target residue class), which is still open.
 
-    Mathematical status: CONDITIONAL on the divisor distribution lemma. -/
+    Mathematical status: statement with a partial proof — the large hard
+    case rests on `sorry`, so this is not a completed proof of the
+    conjecture. -/
 theorem erdos_straus_full (n : ℕ) (hn : n ≥ 2) :
     ∃ x y z : ℕ, erdos_straus n x y z := by
   have hclass := hard_case_classification n hn

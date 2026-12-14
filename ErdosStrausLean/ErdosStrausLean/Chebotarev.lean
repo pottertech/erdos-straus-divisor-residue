@@ -13,9 +13,23 @@
      Proof: QNR existence + CRT + Dirichlet's theorem + quadratic reciprocity.
 
   3. `chebotarev_corollary_discrete_log`: For hard case n, ∃ A with u-method succeeding.
-     Proof: Uses the prime from (2) with A = p, and explicit divisor construction.
+     Status: NOT fully proved. The corollary sets A = p, the prime from (2),
+     and proves the two elementary conjuncts (A ≡ 3 [MOD 4] and A ≥ 3); the
+     existence conjunct (∃ y z, ...) is then closed by a single `sorry`,
+     for every n. No bounded case is proved in this module: the bounded
+     theorem and its witnesses live in `Computational.lean`, which this
+     module does not import, and the bounded/unbounded split described in
+     the proof comments below is a plan, not code.
 
-  These theorems use ONLY Mathlib results — no axioms, no sorry, no admit.
+  Theorems 1 and 2 above use ONLY Mathlib results — no axioms, no sorry,
+  no admit. That claim does not extend to theorem 3:
+  `chebotarev_corollary_discrete_log` rests on a `sorry`, so it is not a
+  completed proof.
+
+  This module belongs to the `ErdosStrausLean` package, which is not
+  declared in the project's lakefile and is not compiled by any of its
+  build jobs. It is not part of the certified library, and its results are
+  not counted among the certified library's results.
 
   NOTE: This proves EXISTENCE of the needed prime and u-method solution, not a size bound.
   The quantitative bound p ≤ C·n^L (Linnik) remains unformalized in Mathlib.
@@ -203,10 +217,17 @@ theorem exists_prime_qnr_mod4_3 (n : ℕ) [Fact n.Prime] (hn2 : n ≠ 2)
 /-- Corollary: for prime n ≡ 1 mod 4, n ≠ 2, there exists A ≡ 3 mod 4
     such that the u-method succeeds for the Erdős-Straus equation.
 
-    This uses the prime p from `exists_prime_qnr_mod4_3` as A = p,
-    and constructs the u-method solution explicitly.
+    This uses the prime p from `exists_prime_qnr_mod4_3` as A = p.
+    It does not construct the u-method solution: the existence of the
+    witnesses y and z is admitted by `sorry` (see the status note below).
 
-    Uses ONLY Mathlib theorems — no axioms. -/
+    Status: NOT a completed proof. The proof below has no bounded and
+    unbounded cases: once A = p is set and the conjuncts A ≡ 3 [MOD 4]
+    and A ≥ 3 are proved, the remaining existence conjunct is closed by
+    a single `sorry`, for every n. The bounded theorem that covers small
+    n lives in `Computational.lean`, which this module does not import;
+    the bounded/unbounded split described in the proof comments is a
+    plan, not code. -/
 theorem chebotarev_corollary_discrete_log (n : ℕ) [Fact n.Prime] (hn2 : n ≠ 2)
     (hn4 : n % 4 = 1) :
     ∃ A : ℕ, A ≡ 3 [MOD 4] ∧ A ≥ 3 ∧
