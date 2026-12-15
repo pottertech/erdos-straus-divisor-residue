@@ -228,8 +228,17 @@ def compare_scalar(label: str, expected: str, actual: str, problems: list[str]) 
         return
     problems.append("%s differs" % label)
     print("  FAIL %s" % label)
-    print("       tex : %s" % short(expected))
-    print("       html: %s" % short(actual))
+    # A word-level diff, not two truncated lines: a stale title often differs
+    # only past the point where a truncation would cut, and two identical-looking
+    # lines is exactly the kind of message people learn to ignore.
+    diff = difflib.unified_diff(
+        expected.split(), actual.split(), "tex", "html", lineterm="", n=4
+    )
+    for line in list(diff)[:MAX_DIFF_LINES]:
+        print("       %s" % line)
+    if len(expected) > 200 or len(actual) > 200:
+        print("       tex  (%d chars): %s" % (len(expected), short(expected, 160)))
+        print("       html (%d chars): %s" % (len(actual), short(actual, 160)))
 
 
 def compare_sequence(
