@@ -18,6 +18,40 @@ jobs:
       - name: Fast smoke test (n ≤ 1000)
         run: python code/verify.py
 
+  html-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The runner image does not ship pandoc, and `apt-get install pandoc` on
+      # ubuntu-latest gives an older 3.x than the one docs/manuscript.html was
+      # rendered with. Pin the exact upstream build instead: the committed
+      # render carries `<meta name="generator" content="pandoc 3.10.1">`, so the
+      # toolchain used here must be 3.10.1 for the regeneration self-check below
+      # to mean anything. Bump this pin and regenerate the render together.
+      - name: Install pinned pandoc (3.10.1)
+        run: |
+          PANDOC_VERSION=3.10.1
+          curl -fsSL -o /tmp/pandoc.deb \
+            "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb"
+          sudo dpkg -i /tmp/pandoc.deb
+          pandoc --version | head -1
+      # Issue #8: docs/manuscript.html is a committed pandoc render of
+      # paper/manuscript.tex and nothing rebuilt or diffed it, so it silently
+      # rotted - at 70f74ba it still carried the pre-624fc6a title
+      # ("... and the Chebotarev Axiom") and the superseded Revision 9 abstract
+      # under a current "Revision 11" date label. This step compares NORMALISED
+      # CONTENT (title, date, section/subsection headings, abstract paragraph
+      # set) so a pandoc generator/stylesheet bump cannot turn it red.
+      - name: Guard - committed HTML matches manuscript.tex
+        run: python3 scripts/check_html_tex_sync.py paper/manuscript.tex docs/manuscript.html
+      # Same comparison against a fresh render from the current tex: catches a
+      # tex edit that moved the source without the committed render following,
+      # even if the committed render happens to look self-consistent.
+      - name: Guard - pinned pandoc reproduces an in-sync render
+        run: |
+          pandoc paper/manuscript.tex -s --mathjax -o "$RUNNER_TEMP/manuscript.regen.html"
+          python3 scripts/check_html_tex_sync.py paper/manuscript.tex "$RUNNER_TEMP/manuscript.regen.html"
+
   pdf-build:
     runs-on: ubuntu-latest
     env:
